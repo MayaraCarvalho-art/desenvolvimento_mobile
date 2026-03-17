@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const LangFlashcardsApp());
+}
+
+class LangFlashcardsApp extends StatelessWidget {
+  const LangFlashcardsApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+      ),
+      home: const FlashcardScreen(),
+    );
+  }
+}
+
+class FlashcardScreen extends StatefulWidget {
+  const FlashcardScreen({super.key});
+
+  @override
+  State<FlashcardScreen> createState() => _FlashcardScreenState();
+}
+
+class _FlashcardScreenState extends State<FlashcardScreen> {
+  bool _showAnswer = false;
+
+  void _toggleCard() {
+    setState(() {
+      _showAnswer = !_showAnswer;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Daily English"),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const LinearProgressIndicator(value: 0.4),
+            const SizedBox(height: 40),
+            
+          
+            GestureDetector(
+              onTap: _toggleCard,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                height: 300,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: _showAnswer ? Colors.green.shade50 : Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                  border: Border.all(color: Colors.deepPurple.shade100),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _showAnswer ? "Tradução" : "Word",
+                      style: TextStyle(
+                        color: Colors.deepPurple.shade300,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _showAnswer ? "Desenvolvimento" : "Development",
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (!_showAnswer) ...[
+                      const SizedBox(height: 20),
+                      const Icon(Icons.touch_app, color: Colors.grey),
+                      const Text("Toque para ver a tradução", style: TextStyle(color: Colors.grey)),
+                    ]
+                  ],
+                ),
+              ),
+            ),
+            
+            const SizedBox(height: 60),
+            
+           
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildActionButton(Icons.close, "Errei", Colors.redAccent),
+                _buildActionButton(Icons.check, "Acertei", Colors.green),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton(IconData icon, String label, Color color) {
+    return Column(
+      children: [
+        ElevatedButton(
+          onPressed: () {
+            // Lógica para próxima palavra
+            setState(() => _showAnswer = false);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: color,
+            foregroundColor: Colors.white,
+            shape: const CircleBorder(),
+            padding: const Offset(20, 20).direction == 0 ? null : const EdgeInsets.all(20),
+          ),
+          child: Icon(icon, size: 30),
+        ),
+        const SizedBox(height: 8),
+        Text(label, style: TextStyle(color: color, fontWeight: FontWeight.bold)),
+      ],
+    );
+  }
+}
